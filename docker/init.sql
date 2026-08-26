@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS corp_db;
+USE corp_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cpf VARCHAR(11) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    is_validated TINYINT(1) DEFAULT 1,
+    two_factor_code VARCHAR(6) NULL,
+    two_factor_expires_at DATETIME NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

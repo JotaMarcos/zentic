@@ -1,0 +1,1 @@
+Guarde nesta pasta os artefatos de base e documentações de requisitos (ex: docs.7z, docs_2.7z).
