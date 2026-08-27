@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro Corporativo - Zentic</title>
+    <style>
+      body {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #f4f7f6;
+        margin: 0;
+        padding: 16px;
+      }
+      .card {
+        background: #fff;
+        box-sizing: border-box;
+        padding: clamp(24px, 6vw, 30px);
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: min(100%, 380px);
+        text-align: center;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      .intro {
+        color: #666;
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 0 0 16px;
+      }
+      form {
+        text-align: left;
+      }
+      label {
+        color: #333;
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        margin-top: 14px;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font: inherit;
+      }
+      input:focus {
+        border-color: #0056b3;
+        outline: 3px solid rgba(0, 86, 179, 0.15);
+      }
+      button {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 16px;
+        background: #0056b3;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        transition:
+          background-color 0.2s ease,
+          box-shadow 0.2s ease,
+          transform 0.1s ease;
+      }
+      button:hover {
+        background: #004494;
+      }
+      button:focus-visible {
+        outline: 3px solid rgba(0, 86, 179, 0.3);
+        outline-offset: 2px;
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        background: #6c91b5;
+        cursor: wait;
+      }
+      .button-content {
+        align-items: center;
+        display: inline-flex;
+        gap: 8px;
+        justify-content: center;
+      }
+      .button-spinner {
+        animation: girar 0.8s linear infinite;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        border-radius: 50%;
+        border-top-color: #fff;
+        display: none;
+        height: 14px;
+        width: 14px;
+      }
+      button.is-loading .button-spinner {
+        display: inline-block;
+      }
+      @keyframes girar {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .msg {
+        color: #d9534f;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+        min-height: 20px;
+      }
+      a {
+        color: #0056b3;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h2>Criar Cadastro</h2>
+      <p class="intro">Informe seu CPF e E-mail Corporativo</p>
+      <div id="mensagem" class="msg" role="alert" aria-live="polite"></div>
+
+      <form id="form-cadastro">
+        <label for="cpf">CPF</label>
+        <input
+          type="text"
+          id="cpf"
+          placeholder="000.000.000-00"
+          maxlength="14"
+          pattern="[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}"
+          title="Informe o CPF no formato 000.000.000-00"
+          required
+        />
+        <label for="email">E-mail Corporativo</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="nome@empresa.com"
+          autocomplete="email"
+          required
+        />
+        <button type="submit" id="botao-cadastro">
+          <span class="button-content">
+            <span class="button-label">Cadastrar</span>
+            <span class="button-spinner" aria-hidden="true"></span>
+          </span>
+        </button>
+      </form>
+      <p><a href="/login">Voltar para o login</a></p>
+    </main>
+
+    <script>
+      const cpfInput = document.getElementById("cpf");
+      const form = document.getElementById("form-cadastro");
+      const msgBox = document.getElementById("mensagem");
+      const submitButton = document.getElementById("botao-cadastro");
+      const buttonLabel = submitButton.querySelector(".button-label");
+
+      cpfInput.addEventListener("input", () => {
+        let value = cpfInput.value.replace(/\D/g, "").slice(0, 11);
+        value = value.replace(/(\d{3})(\d)/, "$1.$2");
+        value = value.replace(/(\d{3})(\d)/, "$1.$2");
+        value = value.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+        cpfInput.value = value;
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        submitButton.classList.add("is-loading");
+        submitButton.setAttribute("aria-busy", "true");
+        buttonLabel.innerText = "Cadastrando...";
+        msgBox.style.color = "#666";
+        msgBox.innerText = "Processando...";
+
+        try {
+          const response = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              cpf: cpfInput.value,
+              email: document.getElementById("email").value.trim(),
+            }),
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              data.message || "Não foi possível realizar o cadastro.",
+            );
+          }
+
+          msgBox.style.color = "green";
+          msgBox.innerText = data.message;
+          form.reset();
+        } catch (error) {
+          msgBox.style.color = "#d9534f";
+          msgBox.innerText =
+            error.message || "Erro ao conectar com o servidor.";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.classList.remove("is-loading");
+          submitButton.removeAttribute("aria-busy");
+          buttonLabel.innerText = "Cadastrar";
+        }
+      });
+    </script>
+  </body>
+</html>

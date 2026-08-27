@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Impede que o Apache tente buscar arquivos ou diretórios físicos inexistentes
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Redireciona todas as requisições (como /api/identify) para o index.php
+    RewriteRule ^ index.php [QSA,L]
+
+</IfModule>

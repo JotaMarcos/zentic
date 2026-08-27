@@ -1,105 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>Acesso Corporativo - Zentic</title>
     <style>
-        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f4f7f6; margin: 0; }
-        .card { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 320px; text-align: center; }
-        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background: #0056b3; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        button:hover { background: #004494; }
-        .hidden { display: none; }
-        .msg { color: #d9534f; font-size: 0.9em; margin-bottom: 10px; min-height: 20px;}
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #f4f7f6;
+        margin: 0;
+      }
+      .card {
+        background: #fff;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 320px;
+        text-align: center;
+      }
+      input {
+        width: 90%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        padding: 10px;
+        background: #0056b3;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      button:hover {
+        background: #004494;
+      }
+      .hidden {
+        display: none;
+      }
+      .msg {
+        color: #d9534f;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+        min-height: 20px;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Zentic Login</h2>
+      <div id="mensagem" class="msg"></div>
 
-<div class="card">
-    <h2>Zentic Login</h2>
-    <div id="mensagem" class="msg"></div>
-
-    <div id="step-identify">
-        <p style="font-size: 14px; color: #666;">Informe seu CPF ou E-mail corporativo</p>
-        <input type="text" id="identificador" placeholder="CPF ou E-mail" oninput="mascaraDinamica(this)">
+      <div id="step-identify">
+        <p style="font-size: 14px; color: #666">
+          Informe seu CPF ou E-mail corporativo
+        </p>
+        <input
+          type="text"
+          id="identificador"
+          placeholder="CPF ou E-mail"
+          oninput="mascaraDinamica(this)"
+        />
         <button onclick="solicitarAcesso()">Continuar</button>
-    </div>
+        <p><a href="/register">Criar cadastro</a></p>
+      </div>
 
-    <div id="step-2fa" class="hidden">
-        <p style="font-size: 14px; color: #666;">Enviamos um código para seu e-mail.</p>
-        <input type="text" id="codigo2fa" placeholder="Digite os 6 dígitos" maxlength="6">
+      <div id="step-2fa" class="hidden">
+        <p style="font-size: 14px; color: #666">
+          Enviamos um código para seu e-mail.
+        </p>
+        <input
+          type="text"
+          id="codigo2fa"
+          placeholder="Digite os 6 dígitos"
+          maxlength="6"
+        />
         <button onclick="validarCodigo()">Entrar no Sistema</button>
+      </div>
     </div>
-</div>
 
-<script>
-    function mascaraDinamica(input) {
+    <script>
+      function mascaraDinamica(input) {
         let v = input.value;
-        if (!v.includes('@') && !v.match(/[a-zA-Z]/)) {
-            v = v.replace(/\D/g, "");
-            v = v.replace(/(\d{3})(\d)/, "$1.$2");
-            v = v.replace(/(\d{3})(\d)/, "$1.$2");
-            v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-            input.value = v;
+        if (!v.includes("@") && !v.match(/[a-zA-Z]/)) {
+          v = v.replace(/\D/g, "");
+          v = v.replace(/(\d{3})(\d)/, "$1.$2");
+          v = v.replace(/(\d{3})(\d)/, "$1.$2");
+          v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+          input.value = v;
         }
-    }
+      }
 
-    async function solicitarAcesso() {
-        const identificador = document.getElementById('identificador').value;
-        const msgBox = document.getElementById('mensagem');
+      async function solicitarAcesso() {
+        const identificador = document.getElementById("identificador").value;
+        const msgBox = document.getElementById("mensagem");
         msgBox.innerText = "Processando...";
         msgBox.style.color = "#666";
 
         try {
-            const response = await fetch('/api/identify', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ identificador })
-            });
+          const response = await fetch("/api/identify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identificador }),
+          });
 
-            const data = await response.json();
+          const data = await response.json();
 
-            if (response.ok) {
-                document.getElementById('step-identify').classList.add('hidden');
-                document.getElementById('step-2fa').classList.remove('hidden');
-                msgBox.innerText = data.message;
-                msgBox.style.color = "green";
-            } else {
-                msgBox.style.color = "#d9534f";
-                msgBox.innerText = data.message;
-            }
-        } catch(e) {
+          if (response.ok) {
+            document.getElementById("step-identify").classList.add("hidden");
+            document.getElementById("step-2fa").classList.remove("hidden");
+            msgBox.innerText = data.message;
+            msgBox.style.color = "green";
+          } else {
             msgBox.style.color = "#d9534f";
-            msgBox.innerText = "Erro ao conectar com o servidor.";
+            msgBox.innerText = data.message;
+          }
+        } catch (e) {
+          msgBox.style.color = "#d9534f";
+          msgBox.innerText = "Erro ao conectar com o servidor.";
         }
-    }
+      }
 
-    async function validarCodigo() {
-        const codigo = document.getElementById('codigo2fa').value;
-        const identificador = document.getElementById('identificador').value;
-        const msgBox = document.getElementById('mensagem');
+      async function validarCodigo() {
+        const codigo = document.getElementById("codigo2fa").value;
+        const identificador = document.getElementById("identificador").value;
+        const msgBox = document.getElementById("mensagem");
         msgBox.innerText = "Verificando...";
 
         try {
-            const response = await fetch('/api/verify', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ identificador, codigo })
-            });
+          const response = await fetch("/api/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identificador, codigo }),
+          });
 
-            if (response.ok) {
-                window.location.href = '/dashboard';
-            } else {
-                const data = await response.json();
-                msgBox.style.color = "#d9534f";
-                msgBox.innerText = data.message;
-            }
-        } catch(e) {
+          if (response.ok) {
+            window.location.href = "/dashboard";
+          } else {
+            const data = await response.json();
             msgBox.style.color = "#d9534f";
-            msgBox.innerText = "Erro ao conectar com o servidor.";
+            msgBox.innerText = data.message;
+          }
+        } catch (e) {
+          msgBox.style.color = "#d9534f";
+          msgBox.innerText = "Erro ao conectar com o servidor.";
         }
-    }
-</script>
-
-</body>
+      }
+    </script>
+  </body>
 </html>

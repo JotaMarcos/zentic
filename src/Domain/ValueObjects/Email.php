@@ -3,7 +3,7 @@
 
 class Email {
     private string $value;
-    private array $allowedDomains = ['gmail.com', 'outlook.com', 'hotmail.com'];
+    private array $allowedDomains = ['gmail.com', 'outlook.com', 'hotmail.com', 'tjam.jus.br', 'am.senac.br'];
 
     public function __construct(string $email) {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {

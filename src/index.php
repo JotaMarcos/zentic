@@ -4,11 +4,15 @@
 date_default_timezone_set('America/Manaus');
 
 spl_autoload_register(function ($class_name) {
+    // Trata namespaces para extrair apenas o nome da classe final
+    $class_name = basename(str_replace('\\', '/', $class_name));
+
     $paths = [
         __DIR__ . '/Controllers/',
         __DIR__ . '/Domain/Entities/',
         __DIR__ . '/Domain/ValueObjects/'
     ];
+
     foreach ($paths as $path) {
         $file = $path . $class_name . '.php';
         if (file_exists($file)) {
@@ -27,7 +31,23 @@ switch ($requestUri) {
         require __DIR__ . '/Views/login.html';
         break;
 
+    case '/register':
+        require __DIR__ . '/Views/register.html';
+        break;
+
+    case '/api/register':
+        header('Content-Type: application/json');
+        if ($requestMethod === 'POST') {
+            $controller = new AuthController();
+            $controller->register();
+        } else {
+            http_response_code(405);
+            echo json_encode(["message" => "Método não permitido."]);
+        }
+        break;
+
     case '/api/identify':
+        header('Content-Type: application/json');
         if ($requestMethod === 'POST') {
             $controller = new AuthController();
             $controller->identify();
@@ -38,6 +58,7 @@ switch ($requestUri) {
         break;
 
     case '/api/verify':
+        header('Content-Type: application/json');
         if ($requestMethod === 'POST') {
             $controller = new AuthController();
             $controller->verify2FA();

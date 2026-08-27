@@ -63,6 +63,42 @@ class AuthController {
         }
     }
 
+    public function register() {
+        header('Content-Type: application/json');
+        $input = json_decode(file_get_contents('php://input'), true);
+        $cpf = $input['cpf'] ?? '';
+        $email = $input['email'] ?? '';
+
+        try {
+            $cpfVO = new Cpf($cpf);
+            $emailVO = new Email($email);
+
+            $stmt = $this->db->prepare('INSERT INTO users (cpf, email) VALUES (:cpf, :email)');
+            $stmt->execute([
+                'cpf' => $cpfVO->getValue(),
+                'email' => $emailVO->getValue()
+            ]);
+
+            http_response_code(201);
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Cadastro realizado com sucesso. Você já pode acessar o sistema.'
+            ]);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                http_response_code(409);
+                echo json_encode(['status' => 'error', 'message' => 'CPF ou e-mail já cadastrado.']);
+                return;
+            }
+
+            http_response_code(500);
+            echo json_encode(['status' => 'error', 'message' => 'Não foi possível concluir o cadastro.']);
+        }
+    }
+
     public function verify2FA() {
         header('Content-Type: application/json');
         $input = json_decode(file_get_contents('php://input'), true);
