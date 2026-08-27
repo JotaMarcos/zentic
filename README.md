@@ -17,7 +17,7 @@ O projeto foi concebido sob a necessidade de um sistema corporativo rígido. O *
 
 - **Autenticação em Duas Etapas (2FA):** Envio de código OTP via e-mail com expiração rigorosa no backend (5 minutos).
 - **Cadastro e Self-Service de Usuários:** Interface dedicada (`/register`) para novos colaboradores realizarem autopreenchimento e registro no sistema.
-- **Validação de Domínio:** Bloqueio de e-mails não autorizados. Apenas provedores aprovados (`@gmail.com`, `@outlook.com`, `@hotmail.com`) têm acesso.
+- **Validação de Domínio:** Bloqueio de e-mails não autorizados. São aceitos os domínios `@gmail.com`, `@outlook.com`, `@hotmail.com`, `@tjam.jus.br` e `@am.senac.br`.
 - **Identidade Única (CPF):** Exigência de CPF válido para criação e acesso à conta, com máscara dinâmica em tempo real no frontend.
 - **Single Page Application (SPA) Feeling:** Interface de login e cadastro desenvolvidas em Vanilla JS utilizando a _Fetch API_, garantindo transições de tela sem recarregar a página.
 
@@ -53,8 +53,6 @@ O código-fonte do **Zentic** é um case de estudo sobre como aplicar padrões d
 └── README.md               # Documentação do projeto
 ```
 
-````
-
 ---
 
 ## 🚀 Como Executar o Projeto
@@ -70,20 +68,20 @@ A aplicação é 100% conteinerizada para garantir a paridade entre desenvolvime
 
 1. **Clone o repositório:**
 
-```bash
-git clone [https://github.com/JotaMarcos/zentic.git](https://github.com/JotaMarcos/zentic.git)
-cd zentic
-
-```
+   ```bash
+   git clone https://github.com/JotaMarcos/zentic.git
+   cd zentic
+   ```
 
 2. **Suba os contêineres:**
 
-```bash
-docker-compose up -d --build
+   ```bash
+   docker compose up -d --build
+   ```
 
-```
+_Este comando irá baixar as imagens do PHP 8.2 e do MySQL 8.0, montar as redes, executar o script de criação das tabelas e expor o servidor web._
 
-_Este comando irá baixar a imagem do PHP 8.2 e do MySQL 8.0, montar as redes, rodar os scripts de criação das tabelas e expor o servidor web._ 3. **Acesse a Aplicação:**
+3. **Acesse a aplicação:**
 Abra o seu navegador e acesse:
 👉 **http://localhost:8080**
 
@@ -95,12 +93,12 @@ Abra o seu navegador e acesse:
 
 - Na tela de login, clique no link **"Criar cadastro"** (ou acesse diretamente `http://localhost:8080/register`).
 - Preencha os campos com um **CPF** válido e um **E-mail Corporativo** aprovado. O frontend aplicará a validação de máscara automaticamente.
-- Ao submeter, o backend registrará o novo usuário e redirecionará para o fluxo de autenticação.
+- Ao submeter, o backend registrará o novo usuário e exibirá uma confirmação. Depois, acesse o login para iniciar a autenticação.
 
 ### 2. Autenticação e Validação de 2FA
 
 - Na tela inicial, insira o CPF ou o e-mail recém-cadastrado.
-- Ao clicar em "Continuar", o Backend verificará as credenciais via regras do DDD.
+- Ao clicar em "Continuar", o backend verificará o CPF ou e-mail pelas regras de domínio.
 - Se validado, a tela transita para a inserção do código OTP (sem recarregar a página).
 - Insira o código de 6 dígitos gerado e gravado no banco para concluir a validação da sessão e acessar o `/dashboard`.
 
