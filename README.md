@@ -1,6 +1,3 @@
-Aqui está o conteúdo completo formatado em Markdown para você copiar e colar diretamente no seu arquivo `README.md`:
-
-````markdown
 # 🛡️ Zentic
 
 **Zentic** é um sistema de autenticação corporativa ultrarrápido, seguro e independente. Desenvolvido com foco em **Zero-Dependency** (sem frameworks pesados), ele utiliza as melhores práticas de Engenharia de Software para garantir uma porta de entrada impenetrável e com uma Experiência de Usuário (UX) fluida.
@@ -55,6 +52,7 @@ O código-fonte do **Zentic** é um case de estudo sobre como aplicar padrões d
 ├── docker-compose.yml      # Orquestração dos serviços
 └── README.md               # Documentação do projeto
 ```
+
 ````
 
 ---
@@ -120,6 +118,4 @@ _Analista Desenvolvedor Sênior com ampla experiência em engenharia de software
 
 Este projeto está sob a licença MIT. Desenvolvido com foco absoluto em qualidade, segurança e boas práticas de código.
 
-```
-
-```
+````
